@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دَوْرك - إدارة الطابور</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen">
+  <div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-center text-gray-800">
+        دَوْرك 🎯
+      </h1>
+      <p class="text-gray-600 mt-2">إدارة الطابور وإرسال SMS مباشرة من الكمبيوتر</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left Column: Add to Queue -->
+      <div class="lg:col-span-1 space-y-4">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="font-semibold text-gray-700 mb-4">إضافة عميل للطابور</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">اسم العميل (اختياري)</label>
+              <input
+                type="text"
+                id="customerName"
+                placeholder="اسم العميل"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">رقم هاتف العميل (لإرسال SMS)</label>
+              <input
+                type="tel"
+                id="customerPhone"
+                placeholder="مثال: 966501234567"
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              <div class="bg-blue-50 p-3 rounded border border-blue-200 mt-3">
+                <p class="text-sm font-semibold text-blue-800 mb-2">� كيفية إرسال SMS من الكمبيوتر:</p>
+                <ul class="text-xs text-gray-700 space-y-1">
+                  <li>1️⃣ تأكد من أن تطبيق <strong>Google Messages</strong> مثبت على هاتفك الأندرويد</li>
+                  <li>2️⃣ افتح هذا الرابط على الكمبيوتر: <a href="https://messages.google.com/web" target="_blank" class="text-blue-600 underline font-medium">messages.google.com/web</a></li>
+                  <li>3️⃣ امسح رمز QR من تطبيق Google Messages على هاتفك</li>
+                  <li>4️⃣ استخدم زر <strong>📩 SMS</strong> في التطبيق!</li>
+                </ul>
+                <p class="text-xs text-blue-600 mt-2">ℹ️ أدخل الرقم مع رمز الدولة (مثل: 966501234567)</p>
+              </div>
+            </div>
+            <button
+              onclick="handleAddToQueue()"
+              class="w-full px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+            >
+              + إضافة للطابور
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="font-semibold text-gray-700 mb-4">تحكم سريع</h3>
+          <div class="flex flex-wrap gap-2">
+            <button
+              onclick="handleNext()"
+              class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold"
+            >
+              ▶️ التالي
+            </button>
+            <button
+              onclick="handleSkip()"
+              class="px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors font-semibold"
+            >
+              ⏭️ تخطي
+            </button>
+            <button
+              onclick="handleResetQueue()"
+              class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold"
+            >
+              🗑️ إعادة تعيين
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="font-semibold text-gray-700 mb-4">الإحصائيات</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="text-center p-4 bg-yellow-50 rounded-lg">
+              <p class="text-2xl font-bold text-yellow-600" id="statWaiting">0</p>
+              <p class="text-sm text-gray-600">في الانتظار</p>
+            </div>
+            <div class="text-center p-4 bg-green-50 rounded-lg">
+              <p class="text-2xl font-bold text-green-600" id="statServing">0</p>
+              <p class="text-sm text-gray-600">في الخدمة</p>
+            </div>
+            <div class="text-center p-4 bg-purple-50 rounded-lg">
+              <p class="text-2xl font-bold text-purple-600" id="statCompleted">0</p>
+              <p class="text-sm text-gray-600">مكتمل</p>
+            </div>
+            <div class="text-center p-4 bg-gray-100 rounded-lg">
+              <p class="text-2xl font-bold text-gray-600" id="statTotal">0</p>
+              <p class="text-sm text-gray-600">إجمالي</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Column: Current Queue Display -->
+      <div class="lg:col-span-1 space-y-4">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="font-semibold text-gray-700 mb-4 text-center">الطابور الحالي 📊</h3>
+          <div id="currentQueue" class="space-y-3">
+            <!-- Queue items will be rendered here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Manager (Table & History) -->
+      <div class="lg:col-span-1 space-y-4">
+        <!-- Queue Management -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="font-semibold text-gray-700 mb-4">إدارة الطابور 👨‍💼</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b">
+                  <th class="text-right px-2 py-2">الرقم</th>
+                  <th class="text-right px-2 py-2">العميل</th>
+                  <th class="text-right px-2 py-2">الحالة</th>
+                  <th class="text-right px-2 py-2">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="queueTable">
+                <!-- Table rows will be rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <h3 class="font-semibold text-gray-700 mb-4">سجل المعاملات 📋</h3>
+          <div id="historyLog" class="space-y-2 max-h-48 overflow-y-auto text-sm">
+            <!-- History items will be rendered here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data
+    let data = {
+      currentNumber: 0,
+      queueItems: [],
+      historyLog: []
+    };
+
+    // Load data from localStorage
+    function loadData() {
+      const saved = localStorage.getItem('dawk-data');
+      if (saved) {
+        data = JSON.parse(saved);
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('dawk-data', JSON.stringify(data));
+    }
+
+    // Get status color
+    function getStatusColor(status) {
+      switch (status) {
+        case 'waiting': return 'bg-yellow-100 text-yellow-800';
+        case 'serving': return 'bg-green-100 text-green-800';
+        case 'completed': return 'bg-purple-100 text-purple-800';
+        case 'cancelled': return 'bg-gray-100 text-gray-800';
+        default: return 'bg-gray-100 text-gray-800';
+      }
+    }
+
+    // Get status text
+    function getStatusText(status) {
+      switch (status) {
+        case 'waiting': return 'في الانتظار';
+        case 'serving': return 'في الخدمة';
+        case 'completed': return 'مكتمل';
+        case 'cancelled': return 'ملغى';
+        default: return status;
+      }
+    }
+
+    // Send SMS function (Google Messages)
+    function sendSMS(phone, customerName, number) {
+      const message = `مرحبا ${customerName || 'عميلنا العزيز'}, دورك رقم ${number} قادم قريباً، يرجى الحضور فوراً. شكراً لتفهمك.`;
+      
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      
+      if (isMobile) {
+        const smsUrl = `sms:${phone}?body=${encodeURIComponent(message)}`;
+        window.location.href = smsUrl;
+      } else {
+        const fullSMSInfo = `رقم الهاتف: ${phone}\n\nالرسالة:\n${message}`;
+        navigator.clipboard.writeText(fullSMSInfo).then(() => {
+          alert(`✅ تم نسخ رقم الهاتف والرسالة إلى الحافظة!\n\n💡 كيفية الإرسال باستخدام Google Messages:\n\n1️⃣ افتح هذا الرابط على الكمبيوتر:\n   https://messages.google.com/web\n2️⃣ اضغط على "رسالة جديدة" (Start chat)\n3️⃣ لصق رقم العميل (${phone}) في حقل البحث\n4️⃣ اختر المحادثة أو ابدأ محادثة جديدة\n5️⃣ لصق الرسالة في حقل الرسالة باستخدام Ctrl+V\n6️⃣ اضغط على زر الإرسال! �`);
+        }).catch(err => {
+          console.error('Error copying:', err);
+          alert('⚠️ حدث خطأ:\n\n' + fullSMSInfo);
+        });
+      }
+    }
+
+    // Render everything
+    function render() {
+      const waitingItems = data.queueItems.filter(item => item.status === 'waiting');
+      const servingItems = data.queueItems.filter(item => item.status === 'serving');
+      const completedItems = data.queueItems.filter(item => item.status === 'completed');
+
+      // Update statistics
+      document.getElementById('statWaiting').textContent = waitingItems.length;
+      document.getElementById('statServing').textContent = servingItems.length;
+      document.getElementById('statCompleted').textContent = completedItems.length;
+      document.getElementById('statTotal').textContent = data.queueItems.length;
+
+      // Render current queue (serving + waiting)
+      const currentQueueEl = document.getElementById('currentQueue');
+      const allActiveItems = [...servingItems, ...waitingItems];
+      
+      if (allActiveItems.length === 0) {
+        currentQueueEl.innerHTML = `
+          <div class="text-center py-8 text-gray-500">
+            <p class="text-4xl mb-2">📭</p>
+            <p>الطابور فارغ!</p>
+          </div>
+        `;
+      } else {
+        currentQueueEl.innerHTML = allActiveItems.map((item, index) => `
+          <div class="p-4 rounded-lg border-2 ${index === 0 && item.status === 'serving' ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-white'}">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-2xl font-bold ${index === 0 && item.status === 'serving' ? 'text-green-600' : 'text-gray-800'}">
+                  ${item.number}
+                </p>
+                ${item.customerName ? `<p class="text-sm font-medium text-gray-600 mt-1">${item.customerName}</p>` : ''}
+                ${item.customerPhone ? `<p class="text-xs text-gray-500">📱 ${item.customerPhone}</p>` : ''}
+                <p class="text-sm text-gray-500">${new Date(item.createdAt).toLocaleString('ar-SA')}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                ${item.customerPhone && item.status === 'waiting' ? `
+                  <button onclick="sendSMS('${item.customerPhone}', '${item.customerName || ''}', ${item.number})" class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm font-semibold">
+                    📩 إرسال SMS
+                  </button>
+                ` : ''}
+                <span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(item.status)}">
+                  ${getStatusText(item.status)}
+                </span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render queue table (manager)
+      const queueTableEl = document.getElementById('queueTable');
+      const allItemsForTable = [...data.queueItems].reverse().slice(0, 20);
+      
+      queueTableEl.innerHTML = allItemsForTable.map(item => `
+        <tr class="border-b">
+          <td class="px-2 py-2 font-bold">${item.number}</td>
+          <td class="px-2 py-2">
+            ${item.customerName || '-'}
+            ${item.customerPhone ? `<br><span class="text-xs text-gray-500">📱 ${item.customerPhone}</span>` : ''}
+          </td>
+          <td class="px-2 py-2">
+            <select onchange="updateQueueStatus('${item.id}', this.value)" class="px-2 py-1 border rounded text-sm">
+              <option value="waiting" ${item.status === 'waiting' ? 'selected' : ''}>في الانتظار</option>
+              <option value="serving" ${item.status === 'serving' ? 'selected' : ''}>في الخدمة</option>
+              <option value="completed" ${item.status === 'completed' ? 'selected' : ''}>مكتمل</option>
+              <option value="cancelled" ${item.status === 'cancelled' ? 'selected' : ''}>ملغى</option>
+            </select>
+          </td>
+          <td class="px-2 py-2">
+            <div class="flex gap-2">
+              ${item.customerPhone && item.status === 'waiting' ? `
+                <button onclick="sendSMS('${item.customerPhone}', '${item.customerName || ''}', ${item.number})" class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm font-semibold">
+                  📩 SMS
+                </button>
+              ` : ''}
+              <button onclick="deleteQueueItem('${item.id}')" class="px-3 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200 text-sm font-semibold">
+                حذف
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      // Render history
+      const historyEl = document.getElementById('historyLog');
+      historyEl.innerHTML = data.historyLog.slice().reverse().slice(0, 20).map(log => `
+        <div class="p-2 rounded bg-gray-50">
+          <p class="text-sm text-gray-700">${log.message}</p>
+          <p class="text-xs text-gray-500">${new Date(log.timestamp).toLocaleString('ar-SA')}</p>
+        </div>
+      `).join('');
+    }
+
+    // Add to queue
+    function handleAddToQueue() {
+      const customerName = document.getElementById('customerName').value.trim();
+      const customerPhone = document.getElementById('customerPhone').value.trim();
+      
+      data.currentNumber++;
+      const newItem = {
+        id: Date.now().toString(),
+        number: data.currentNumber,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        status: 'waiting',
+        createdAt: new Date().toISOString()
+      };
+      
+      data.queueItems.push(newItem);
+      data.historyLog.push({
+        message: `تم إضافة رقم ${data.currentNumber} للطابور`,
+        timestamp: new Date().toISOString()
+      });
+
+      document.getElementById('customerName').value = '';
+      document.getElementById('customerPhone').value = '';
+      
+      saveData();
+      render();
+    }
+
+    // Handle next
+    function handleNext() {
+      const servingItem = data.queueItems.find(item => item.status === 'serving');
+      if (servingItem) {
+        servingItem.status = 'completed';
+        data.historyLog.push({
+          message: `تم إتمام خدمة رقم ${servingItem.number}`,
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      const waitingItem = data.queueItems.find(item => item.status === 'waiting');
+      if (waitingItem) {
+        waitingItem.status = 'serving';
+        data.historyLog.push({
+          message: `تم تحويل رقم ${waitingItem.number} للخدمة`,
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      saveData();
+      render();
+    }
+
+    // Handle skip
+    function handleSkip() {
+      const servingItem = data.queueItems.find(item => item.status === 'serving');
+      if (servingItem) {
+        servingItem.status = 'waiting';
+        data.historyLog.push({
+          message: `تم تخطي رقم ${servingItem.number}`,
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      const waitingItem = data.queueItems.find(item => item.status === 'waiting');
+      if (waitingItem) {
+        waitingItem.status = 'serving';
+        data.historyLog.push({
+          message: `تم تحويل رقم ${waitingItem.number} للخدمة`,
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      saveData();
+      render();
+    }
+
+    // Reset queue
+    function handleResetQueue() {
+      if (confirm('هل تريد إعادة تعيين الطابور بالكامل؟')) {
+        data.queueItems = [];
+        data.currentNumber = 0;
+        data.historyLog.push({
+          message: 'تم إعادة تعيين الطابور',
+          timestamp: new Date().toISOString()
+        });
+        saveData();
+        render();
+      }
+    }
+
+    // Update queue status
+    function updateQueueStatus(id, status) {
+      const item = data.queueItems.find(i => i.id === id);
+      if (item) {
+        item.status = status;
+        data.historyLog.push({
+          message: `تم تحديث حالة رقم ${item.number} إلى ${getStatusText(status)}`,
+          timestamp: new Date().toISOString()
+        });
+        saveData();
+        render();
+      }
+    }
+
+    // Delete queue item
+    function deleteQueueItem(id) {
+      const item = data.queueItems.find(i => i.id === id);
+      if (item) {
+        data.queueItems = data.queueItems.filter(i => i.id !== id);
+        data.historyLog.push({
+          message: `تم حذف رقم ${item.number} من الطابور`,
+          timestamp: new Date().toISOString()
+        });
+        saveData();
+        render();
+      }
+    }
+
+    // Initialize
+    loadData();
+    render();
+  </script>
+</body>
+</html>
